@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TANGGUH FX V12.08 | Danu FX Remote Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            danu: {
+              bg: '#000000',
+              panel: '#0A0A0A',
+              card: '#111111',
+              border: '#2A2A2A',
+              borderLight: '#3F3F46',
+              gold: '#FFD700',
+              goldDim: '#B89B00',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #000000;
+      color: #E4E4E7;
+      font-family: 'Inter', sans-serif;
+    }
+    .gold-glow {
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.12);
+    }
+    .green-glow {
+      box-shadow: 0 0 22px rgba(34, 197, 94, 0.25);
+    }
+    .red-glow {
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.25);
+    }
+    /* Custom scrollbar untuk terminal log & tabel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0A0A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A2A2A;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FFD700;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-black text-zinc-200 selection:bg-yellow-400 selection:text-black">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 border-b border-zinc-800 bg-black/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-yellow-400/50 bg-zinc-950 font-mono text-lg font-extrabold text-yellow-400 gold-glow">
+          DFX
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-extrabold tracking-wide text-white sm:text-lg">
+              TANGGUH FX <span class="text-yellow-400">V12.08</span>
+            </h1>
+            <span id="connectionBadge" class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">
+              <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span>
+              LIVE SIMULATOR
+            </span>
+          </div>
+          <p class="text-xs text-zinc-400">Danu Trading Co • Remote Command &amp; Equity Monitor (<span class="font-mono text-yellow-400/90">085122233331</span>)</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Currency Unit + Bridge Modal Trigger -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Currency Selector -->
+        <div class="flex items-center rounded-xl border border-zinc-800 bg-zinc-950 p-1 text-xs">
+          <button onclick="setCurrencyUnit('USC')" id="btnCurrUSC" class="rounded-lg bg-yellow-400 px-2.5 py-1.5 font-bold text-black transition">
+            CENT (¢)
+          </button>
+          <button onclick="setCurrencyUnit('USD')" id="btnCurrUSD" class="rounded-lg px-2.5 py-1.5 font-semibold text-zinc-400 hover:text-white transition">
+            USD ($)
+          </button>
+          <button onclick="setCurrencyUnit('IDR')" id="btnCurrIDR" class="rounded-lg px-2.5 py-1.5 font-semibold text-zinc-400 hover:text-white transition">
+            IDR (Rp)
+          </button>
+        </div>
+
+        <!-- Bridge API Config Button -->
+        <button onclick="openBridgeModal()" class="flex items-center gap-2 rounded-xl border border-yellow-400/40 bg-zinc-950 px-3.5 py-2 text-xs font-bold text-yellow-400 hover:bg-yellow-400 hover:text-black transition">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          </svg>
+          <span>MT5 Bridge API</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+
+    <!-- ROW 1: MASTER ON/OFF REMOTE CONTROL + 6 MODE SELECTOR -->
+    <section class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      
+      <!-- Master Power & Emergency Control (5 Cols) -->
+      <div class="flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-950 p-5 lg:col-span-5 gold-glow">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Master EA Remote Switch</span>
+            <span id="serverClock" class="font-mono text-xs text-yellow-400">--:--:-- WIB</span>
+          </div>
+
+          <!-- Big Master Toggle Button -->
+          <div class="mt-4 flex items-center justify-between rounded-2xl border border-zinc-800 bg-black p-4">
+            <div>
+              <div class="text-xs text-zinc-400">Status Eksekusi EA</div>
+              <div id="eaStatusTitle" class="mt-0.5 text-2xl font-extrabold tracking-tight text-emerald-400">
+                EA RUNNING (ON)
+              </div>
+              <p id="eaStatusDesc" class="mt-1 text-xs text-zinc-400">
+                Auto-entry, layering &amp; trailing aktif di chart <span class="font-mono text-white">XAUUSD</span>.
+              </p>
+            </div>
+
+            <button id="masterToggleBtn" onclick="toggleMasterEA()" aria-label="Toggle EA ON OFF"
+              class="group relative flex h-16 w-28 shrink-0 items-center rounded-full border-2 border-emerald-500/60 bg-emerald-500/15 p-1.5 transition-all duration-300 green-glow">
+              <span id="masterToggleKnob" class="flex h-12 w-12 translate-x-12 items-center justify-center rounded-full bg-emerald-400 font-mono text-xs font-black text-black shadow-lg transition-transform duration-300">
+                ON
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Account Info & Emergency Close -->
+        <div class="mt-5 space-y-3">
+          <div class="grid grid-cols-2 gap-2.5 rounded-xl border border-zinc-800/80 bg-black/80 p-3 text-xs">
+            <div>
+              <span class="text-zinc-500">Account Login</span>
+              <p id="accLoginDisplay" class="font-mono font-bold text-white">88924105 • Cent</p>
+            </div>
+            <div>
+              <span class="text-zinc-500">Symbol / Price</span>
+              <p id="livePriceDisplay" class="font-mono font-bold text-yellow-400">XAUUSD • 2684.50</p>
+            </div>
+          </div>
+
+          <button onclick="openConfirmCloseModal()"
+            class="flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/50 bg-red-600/15 px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-red-400 hover:bg-red-600 hover:text-white transition">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            Emergency Close All Positions
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 Trading Modes Selector (7 Cols) -->
+      <div class="flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-950 p-5 lg:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-yellow-400">Selector Mode Trading EA (6 Mode)</h2>
+            <p class="mt-0.5 text-xs text-zinc-400">Sinkron dengan tombol panel chart MT5 (<span class="font-mono">currentModeTrade 0–5</span>)</p>
+          </div>
+          <span id="activeModePill" class="rounded-lg border border-yellow-400/40 bg-yellow-400/10 px-3 py-1 font-mono text-xs font-bold text-yellow-400">
+            MODE 5: SCALPER 2A
+          </span>
+        </div>
+
+        <!-- Grid 6 Mode Buttons -->
+        <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+          <!-- Mode 0 -->
+          <button onclick="selectTradingMode(0)" id="modeBtn_0"
+            class="mode-card flex flex-col items-start rounded-xl border border-zinc-800 bg-black p-3.5 text-left transition hover:border-zinc-600">
+            <div class="flex w-full items-center justify-between">
+              <span class="font-mono text-[11px] font-bold text-zinc-500">MODE 0</span>
+              <span class="h-2 w-2 rounded-full bg-orange-400"></span>
+            </div>
+            <span class="mt-1 text-sm font-extrabold text-white">MARTINGALE</span>
+            <span class="mt-0.5 text-[11px] text-zinc-400">Penambahan / Multiplier + MA Cross SL</span>
+          </button>
+
+          <!-- Mode 1 -->
+          <button onclick="selectTradingMode(1)" id="modeBtn_1"
+            class="mode-card flex flex-col items-start rounded-xl border border-zinc-800 bg-black p-3.5 text-left transition hover:border-zinc-600">
+            <div class="flex w-full items-center justify-between">
+              <span class="font-mono text-[11px] font-bold text-zinc-500">MODE 1</span>
+              <span class="h-2 w-2 rounded-full bg-sky-400"></span>
+            </div>
+            <span class="mt-1 text-sm font-extrabold text-white">FULL MARGIN</span>
+            <span class="mt-0.5 text-[11px] text-zinc-400">Ala Scalping 2A + RSI H1 Filter</span>
+          </button>
+
+          <!-- Mode 2 -->
+          <button onclick="selectTradingMode(2)" id="modeBtn_2"
+            class="mode-card flex flex-col items-start rounded-xl border border-zinc-800 bg-black p-3.5 text-left transition hover:border-zinc-600">
+            <div class="flex w-full items-center justify-between">
+              <span class="font-mono text-[11px] font-bold text-zinc-500">MODE 2</span>
+              <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            </div>
+            <span class="mt-1 text-sm font-extrabold text-white">SEMI ONESHOT</span>
+            <span class="mt-0.5 text-[11px] text-zinc-400">RSI Reversal + EMA 200 H1 Filter</span>
+          </button>
+
+          <!-- Mode 3 -->
+          <button onclick="selectTradingMode(3)" id="modeBtn_3"
+            class="mode-card flex flex-col items-start rounded-xl border border-zinc-800 bg-black p-3.5 text-left transition hover:border-zinc-600">
+            <div class="flex w-full items-center justify-between">
+              <span class="font-mono text-[11px] font-bold text-zinc-500">MODE 3</span>
+              <span class="h-2 w-2 rounded-full bg-rose-500"></span>
+            </div>
+            <span class="mt-1 text-sm font-extrabold text-white">SNIPER</span>
+            <span class="mt-0.5 text-[11px] text-zinc-400">MA 10/20/30 Cross + Trailing SL+</span>
+          </button>
+
+          <!-- Mode 4 -->
+          <button onclick="selectTradingMode(4)" id="modeBtn_4"
+            class="mode-card flex flex-col items-start rounded-xl border border-zinc-800 bg-black p-3.5 text-left transition hover:border-zinc-600">
+            <div class="flex w-full items-center justify-between">
+              <span class="font-mono text-[11px] font-bold text-zinc-500">MODE 4</span>
+              <span class="h-2 w-2 rounded-full bg-purple-400"></span>
+            </div>
+            <span class="mt-1 text-sm font-extrabold text-white">ASISTEN MANUAL</span>
+            <span class="mt-0.5 text-[11px] text-zinc-400">Auto TP/SL BEP &amp; Trail Order Manual</span>
+          </button>
+
+          <!-- Mode 5 (Default Active) -->
+          <button onclick="selectTradingMode(5)" id="modeBtn_5"
+            class="mode-card flex flex-col items-start rounded-xl border-2 border-yellow-400 bg-yellow-400/10 p-3.5 text-left transition">
+            <div class="flex w-full items-center justify-between">
+              <span class="font-mono text-[11px] font-bold text-yellow-400">MODE 5 • AKTIF</span>
+              <span class="h-2 w-2 animate-ping rounded-full bg-yellow-400"></span>
+            </div>
+            <span class="mt-1 text-sm font-extrabold text-yellow-400">SCALPER 2A</span>
+            <span class="mt-0.5 text-[11px] text-zinc-300">2 Arah Independen + Basket TP</span>
+          </button>
+        </div>
+
+        <!-- Quick Simulator Controls -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80 pt-3 text-xs">
+          <span class="text-zinc-400">Simulasi Harga XAUUSD:</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="simulateMarketMove(2.8)" class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 font-mono font-semibold text-emerald-400 hover:bg-emerald-500/20 transition">
+              + Pump Gold
+            </button>
+            <button onclick="simulateMarketMove(-2.8)" class="rounded-lg border border-red-500/40 bg-red-500/10 px-2.5 py-1 font-mono font-semibold text-red-400 hover:bg-red-500/20 transition">
+              - Dump Gold
+            </button>
+            <button onclick="spawnDemoLayer()" class="rounded-lg border border-yellow-400/40 bg-yellow-400/10 px-2.5 py-1 font-mono font-semibold text-yellow-400 hover:bg-yellow-400/20 transition">
+              + Tambah Layer
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 2: REAL-TIME FLOATING & PROFIT KPI CARDS -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      
+      <!-- Card 1: Total Current Floating -->
+      <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
+        <div class="flex items-center justify-between text-xs text-zinc-400">
+          <span>TOTAL CURRENT FLOAT</span>
+          <span id="floatPctBadge" class="rounded bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-300">0.00%</span>
+        </div>
+        <div id="metricTotalFloat" class="mt-2 font-mono text-2xl font-extrabold text-red-400">
+          -¢ 14,250.00
+        </div>
+        <div class="mt-2 flex items-center justify-between border-t border-zinc-800/80 pt-2 text-[11px]">
+          <span class="text-zinc-400">Buy: <strong id="metricFloatBuy" class="font-mono text-emerald-400">+¢ 4,120.00</strong></span>
+          <span class="text-zinc-400">Sell: <strong id="metricFloatSell" class="font-mono text-red-400">-¢ 18,370.00</strong></span>
+        </div>
+      </div>
+
+      <!-- Card 2: Net Profit Today -->
+      <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
+        <div class="flex items-center justify-between text-xs text-zinc-400">
+          <span>NET PROFIT TODAY</span>
+          <span class="rounded bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] text-emerald-400">CLOSED</span>
+        </div>
+        <div id="metricNetToday" class="mt-2 font-mono text-2xl font-extrabold text-emerald-400">
+          +¢ 685,400.00
+        </div>
+        <div class="mt-2 flex items-center justify-between border-t border-zinc-800/80 pt-2 text-[11px]">
+          <span class="text-zinc-400">Win: <strong id="metricDailyWin" class="font-mono text-emerald-400">¢ 720,000</strong></span>
+          <span class="text-zinc-400">Loss: <strong id="metricDailyLoss" class="font-mono text-red-400">-¢ 34,600</strong></span>
+        </div>
+      </div>
+
+      <!-- Card 3: Balance & Equity -->
+      <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
+        <div class="flex items-center justify-between text-xs text-zinc-400">
+          <span>BALANCE / EQUITY</span>
+          <span id="metricIDRSub" class="font-mono text-[11px] text-yellow-400">Rp 0</span>
+        </div>
+        <div id="metricBalance" class="mt-2 font-mono text-2xl font-extrabold text-white">
+          ¢ 2,500,000.00
+        </div>
+        <div class="mt-2 flex items-center justify-between border-t border-zinc-800/80 pt-2 text-[11px]">
+          <span class="text-zinc-400">Equity: <strong id="metricEquity" class="font-mono text-yellow-400">¢ 2,485,750.00</strong></span>
+          <span class="text-zinc-400">Margin: <strong id="metricMarginLvl" class="font-mono text-emerald-400">2450%</strong></span>
+        </div>
+      </div>
+
+      <!-- Card 4: Active Layers & Winrate -->
+      <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
+        <div class="flex items-center justify-between text-xs text-zinc-400">
+          <span>ACTIVE LAYER &amp; WINRATE</span>
+          <span id="metricRiskBadge" class="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-400">LOW RISK</span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <div id="metricLayers" class="font-mono text-2xl font-extrabold text-cyan-400">B:2 | S:3</div>
+          <div id="metricWinrate" class="font-mono text-sm font-bold text-emerald-400">84.6% WR</div>
+        </div>
+        <div class="mt-2 flex items-center justify-between border-t border-zinc-800/80 pt-2 text-[11px]">
+          <span class="text-zinc-400">Sesi: <strong id="metricSession" class="text-yellow-400">NY SESSION</strong></span>
+          <span class="text-zinc-400">Spread: <strong id="metricSpread" class="font-mono text-emerald-400">180 Pts</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 3: DAILY TARGET PROGRESS BAR (1,800,000) -->
+    <section class="rounded-2xl border border-zinc-800 bg-zinc-950 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="h-2.5 w-2.5 rounded-full bg-yellow-400"></span>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">
+            Daily Target Profit Progress (Akumulasi Semua Pair)
+          </h3>
+        </div>
+        <div class="font-mono text-xs font-bold text-yellow-400">
+          <span id="targetProgressText">685,400 / 1,800,000</span>
+          <span id="targetPercentBadge" class="ml-2 rounded bg-yellow-400/15 px-2 py-0.5 text-yellow-400">38.1%</span>
+        </div>
+      </div>
+      <div class="mt-3 h-3 w-full overflow-hidden rounded-full bg-zinc-900 p-0.5 border border-zinc-800">
+        <div id="targetProgressBar" class="h-full rounded-full bg-gradient-to-r from-yellow-500 via-yellow-400 to-emerald-400 transition-all duration-500" style="width: 38.1%"></div>
+      </div>
+      <div class="mt-2 flex flex-wrap justify-between text-[11px] text-zinc-400">
+        <span>Auto-Close on Target: <strong class="text-emerald-400">ACTIVE (InpCloseOnDailyTarget = true)</strong></span>
+        <span id="targetStatusNote">EA akan otomatis mengunci &amp; menutup posisi saat target harian tercapai.</span>
+      </div>
+    </section>
+
+    <!-- ROW 4: ACTIVE POSITIONS TABLE + REMOTE ACTIVITY LOG -->
+    <section class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      
+      <!-- Active Positions Table (8 Cols) -->
+      <div class="flex flex-col rounded-2xl border border-zinc-800 bg-zinc-950 p-4 sm:p-5 lg:col-span-8">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-yellow-400">Posisi Aktif di Chart (XAUUSD)</h3>
+            <p class="text-[11px] text-zinc-400">Monitoring real-time layer aktif per sisi Buy &amp; Sell</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="closeSidePositions('BUY')" class="rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-bold text-zinc-300 hover:border-red-500 hover:text-red-400 transition">
+              Close Buy
+            </button>
+            <button onclick="closeSidePositions('SELL')" class="rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-bold text-zinc-300 hover:border-red-500 hover:text-red-400 transition">
+              Close Sell
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-zinc-800/90">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-zinc-800 bg-black text-[11px] uppercase text-zinc-400">
+              <tr>
+                <th class="px-3 py-2.5">Ticket</th>
+                <th class="px-3 py-2.5">Mode / Comment</th>
+                <th class="px-3 py-2.5">Type</th>
+                <th class="px-3 py-2.5">Lot</th>
+                <th class="px-3 py-2.5">Open</th>
+                <th class="px-3 py-2.5">Current</th>
+                <th class="px-3 py-2.5 text-right">Floating P/L</th>
+              </tr>
+            </thead>
+            <tbody id="positionsTableBody" class="divide-y divide-zinc-800/70 bg-zinc-950 font-mono text-xs">
+              <!-- Diisi otomatis via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Remote Command & Activity Log (4 Cols) -->
+      <div class="flex flex-col rounded-2xl border border-zinc-800 bg-zinc-950 p-4 sm:p-5 lg:col-span-4">
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-yellow-400">Remote Command Log</h3>
+          <button onclick="clearLogs()" class="text-[11px] text-zinc-400 hover:text-white">Clear</button>
+        </div>
+        <div id="activityLogBox" class="h-64 space-y-2 overflow-y-auto rounded-xl border border-zinc-800 bg-black p-3 font-mono text-[11px]">
+          <!-- Log items muncul di sini -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: KONFIRMASI EMERGENCY CLOSE ALL (Pengganti confirm()) -->
+  <div id="confirmCloseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-red-500/50 bg-zinc-950 p-6 shadow-2xl">
+      <div class="flex items-center gap-3 text-red-400">
+        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/15">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-extrabold text-white">Konfirmasi Emergency Close All</h3>
+      </div>
+      <p class="mt-3 text-xs leading-relaxed text-zinc-300">
+        Perintah ini akan mengirim sinyal <span class="font-mono font-bold text-red-400">CLOSE_ALL_POSITIONS</span> ke terminal MT5 dan menutup seluruh layer aktif (<span id="modalOpenCount" class="font-bold text-white">5 posisi</span>). Lanjutkan?
+      </p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button onclick="closeConfirmModal()" class="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2 text-xs font-bold text-zinc-300 hover:bg-zinc-800">
+          Batal
+        </button>
+        <button onclick="executeEmergencyCloseAll()" class="rounded-xl bg-red-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-red-500">
+          Ya, Tutup Semua Posisi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: MT5 BRIDGE API & MQL5 SNIPPET -->
+  <div id="bridgeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-yellow-400/50 bg-zinc-950 p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-yellow-400">Konfigurasi Bridge MT5 &amp; WebRequest MQL5</h3>
+          <p class="text-xs text-zinc-400">Hubungkan web ini ke MetaTrader 5 menggunakan REST API (JSONBin / Firebase / VPS Endpoint)</p>
+        </div>
+        <button onclick="closeBridgeModal()" class="rounded-lg border border-zinc-800 bg-black p-1.5 text-zinc-400 hover:text-white">
+          ✕
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-4 overflow-y-auto pr-1 text-xs">
+        <!-- Endpoint Input -->
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="sm:col-span-2">
+            <label class="mb-1 block font-semibold text-zinc-300">URL Bridge Endpoint (GET / PUT JSON)</label>
+            <input id="bridgeUrlInput" type="text" placeholder="https://api.jsonbin.io/v3/b/YOUR_BIN_ID"
+              class="w-full rounded-xl border border-zinc-800 bg-black px-3 py-2 font-mono text-xs text-white focus:border-yellow-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-zinc-300">API Key / Secret Header</label>
+            <input id="bridgeKeyInput" type="password" placeholder="$2a$10$..."
+              class="w-full rounded-xl border border-zinc-800 bg-black px-3 py-2 font-mono text-xs text-white focus:border-yellow-400 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="saveBridgeConfig()" class="rounded-xl bg-yellow-400 px-4 py-2 font-extrabold text-black hover:bg-yellow-300 transition">
+            Simpan &amp; Aktifkan Sync
+          </button>
+          <button onclick="testBridgeConnection()" class="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2 font-bold text-zinc-200 hover:border-yellow-400 transition">
+            Test Koneksi Endpoint
+          </button>
+          <button onclick="resetToSimulator()" class="rounded-xl border border-zinc-800 bg-black px-3 py-2 font-semibold text-zinc-400 hover:text-white transition">
+            Kembali ke Mode Simulator
+          </button>
+        </div>
+
+        <!-- MQL5 Integration Snippet -->
+        <div class="rounded-xl border border-zinc-800 bg-black p-3.5">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="font-bold text-yellow-400">Snippet MQL5 untuk TANGGUH FX V12.08 (OnTimer)</span>
+            <button onclick="copyMqlSnippet()" id="copySnippetBtn" class="rounded-lg border border-yellow-400/40 bg-yellow-400/10 px-2.5 py-1 font-mono text-[11px] font-bold text-yellow-400 hover:bg-yellow-400 hover:text-black transition">
+              Copy Kode MQL5
+            </button>
+          </div>
+          <textarea id="mqlSnippetArea" readonly rows="10"
+            class="w-full resize-none rounded-lg border border-zinc-900 bg-zinc-950 p-2.5 font-mono text-[11px] leading-relaxed text-emerald-400 focus:outline-none">// Tambahkan URL Bridge Anda di MT5: Tools > Options > Expert Advisors > Allow WebRequest
+void SyncRemoteWebDashboard(string bridgeUrl, string apiKey) {
+   string headers = "Content-Type: application/json\r\nX-Master-Key: " + apiKey + "\r\n";
+   char data[], result[]; string resHeaders;
+   // 1. Baca status remote ON/OFF & Mode dari Web
+   int res = WebRequest("GET", bridgeUrl, headers, 3000, data, result, resHeaders);
+   if(res == 200) {
+      string json = CharArrayToString(result, 0, WHOLE_ARRAY, CP_UTF8);
+      if(StringFind(json, "\"ea_enabled\":false") >= 0) return; // Pause Auto-Entry
+      if(StringFind(json, "\"close_all\":true") >= 0) CloseAllEAAndScalpPositionsAllSymbols();
+   }
+   // 2. Kirim data Floating & Profit Harian ke Web
+   string payload = StringFormat("{\"balance\":%.2f,\"equity\":%.2f,\"net_today\":%.2f,\"mode\":%d}",
+      AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY), currentDailyNetProfit, currentModeTrade);
+   StringToCharArray(payload, data, 0, StringLen(payload));
+   WebRequest("PUT", bridgeUrl, headers, 3000, data, result, resHeaders);
+}</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastNotification" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-6 opacity-0 transition-all duration-300">
+    <div class="rounded-xl border border-yellow-400/50 bg-zinc-950 px-4 py-3 text-xs font-bold text-white shadow-2xl">
+      <span id="toastText">Command sent</span>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT ENGINE -->
+  <script>
+    // ==========================================
+    // STATE UTAMA EA TANGGUH FX V12.08
+    // ==========================================
+    const MODE_NAMES = {
+      0: 'MARTINGALE',
+      1: 'FULL MARGIN',
+      2: 'SEMI ONESHOT',
+      3: 'SNIPER',
+      4: 'ASISTEN MANUAL',
+      5: 'SCALPER 2A'
+    };
+
+    const state = {
+      eaEnabled: true,
+      currentMode: 5, // Default Mode 5: Scalper 2A
+      currencyUnit: 'USC', // 'USC' (¢), 'USD' ($), 'IDR' (Rp)
+      idrRate: 184.3, // Sesuai InpIDRRate di MQL5 (untuk akun cent)
+      balance: 2500000.00, // dalam Cent (¢)
+      dailyWin: 720000.00,
+      dailyLoss: -34600.00,
+      dailyTarget: 1800000.00,
+      winCount: 22,
+      lossCount: 4,
+      currentPrice: 2684.50,
+      spreadPts: 180,
+      bridgeUrl: localStorage.getItem('tfx_bridge_url') || '',
+      bridgeKey: localStorage.getItem('tfx_bridge_key') || '',
+      isLiveBridge: false,
+      positions: [
+        { ticket: 51092811, comment: 'Scalp2A_Buy L1', type: 'BUY', lot: 0.01, openPrice: 2680.10 },
+        { ticket: 51092845, comment: 'Scalp2A_Buy L2', type: 'BUY', lot: 0.02, openPrice: 2683.20 },
+        { ticket: 51092902, comment: 'Scalp2A_Sell L1', type: 'SELL', lot: 0.01, openPrice: 2676.40 },
+        { ticket: 51092934, comment: 'Scalp2A_Sell L2', type: 'SELL', lot: 0.02, openPrice: 2679.80 },
+        { ticket: 51092989, comment: 'Scalp2A_Sell L3', type: 'SELL', lot: 0.03, openPrice: 2682.10 },
+      ]
+    };
+
+    // ==========================================
+    // FORMATTER MATA UANG (CENT / USD / IDR)
+    // ==========================================
+    function formatMoney(amountInCent, showPlus = false) {
+      let val = amountInCent;
+      let prefix = '¢ ';
+      let decimals = 2;
+
+      if (state.currencyUnit === 'USD') {
+        val = amountInCent / 100.0;
+        prefix = '$ ';
+      } else if (state.currencyUnit === 'IDR') {
+        val = amountInCent * state.idrRate;
+        prefix = 'Rp ';
+        decimals = 0;
+      }
+
+      const sign = val < 0 ? '-' : (showPlus && val > 0 ? '+' : '');
+      const absVal = Math.abs(val);
+      const formatted = absVal.toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+      return `${sign}${prefix}${formatted}`;
+    }
+
+    function setCurrencyUnit(unit) {
+      state.currencyUnit = unit;
+      ['USC', 'USD', 'IDR'].forEach(u => {
+        const btn = document.getElementById('btnCurr' + u);
+        if (u === unit) {
+          btn.className = 'rounded-lg bg-yellow-400 px-2.5 py-1.5 font-bold text-black transition';
+        } else {
+          btn.className = 'rounded-lg px-2.5 py-1.5 font-semibold text-zinc-400 hover:text-white transition';
+        }
+      });
+      renderDashboard();
+      addLog(`Tampilan mata uang diubah ke ${unit}`);
+    }
+
+    // ==========================================
+    // KONTROL ON / OFF EA & GANTI MODE
+    // ==========================================
+    function toggleMasterEA() {
+      state.eaEnabled = !state.eaEnabled;
+      const btn = document.getElementById('masterToggleBtn');
+      const knob = document.getElementById('masterToggleKnob');
+      const title = document.getElementById('eaStatusTitle');
+      const desc = document.getElementById('eaStatusDesc');
+
+      if (state.eaEnabled) {
+        btn.className = 'group relative flex h-16 w-28 shrink-0 items-center rounded-full border-2 border-emerald-500/60 bg-emerald-500/15 p-1.5 transition-all duration-300 green-glow';
+        knob.className = 'flex h-12 w-12 translate-x-12 items-center justify-center rounded-full bg-emerald-400 font-mono text-xs font-black text-black shadow-lg transition-transform duration-300';
+        knob.textContent = 'ON';
+        title.textContent = 'EA RUNNING (ON)';
+        title.className = 'mt-0.5 text-2xl font-extrabold tracking-tight text-emerald-400';
+        desc.innerHTML = 'Auto-entry, layering &amp; trailing aktif di chart <span class="font-mono text-white">XAUUSD</span>.';
+        addLog('REMOTE CMD: EA TANGGUH FX diaktifkan (ON)', 'success');
+        showToast('EA TANGGUH FX: ON (Aktif)');
+      } else {
+        btn.className = 'group relative flex h-16 w-28 shrink-0 items-center rounded-full border-2 border-red-500/60 bg-red-500/15 p-1.5 transition-all duration-300 red-glow';
+        knob.className = 'flex h-12 w-12 translate-x-0 items-center justify-center rounded-full bg-red-500 font-mono text-xs font-black text-white shadow-lg transition-transform duration-300';
+        knob.textContent = 'OFF';
+        title.textContent = 'EA PAUSED (OFF)';
+        title.className = 'mt-0.5 text-2xl font-extrabold tracking-tight text-red-400';
+        desc.innerHTML = 'Open posisi baru dihentikan. Trailing &amp; TP pengaman tetap siaga.';
+        addLog('REMOTE CMD: EA TANGGUH FX dimatikan (OFF)', 'warn');
+        showToast('EA TANGGUH FX: OFF (Dijeda)');
+      }
+      pushRemoteStateIfConnected();
+    }
+
+    function selectTradingMode(modeId) {
+      state.currentMode = modeId;
+      for (let i = 0; i <= 5; i++) {
+        const card = document.getElementById(`modeBtn_${i}`);
+        const badge = card.querySelector('span');
+        const label = card.querySelectorAll('span')[2];
+        if (i === modeId) {
+          card.className = 'mode-card flex flex-col items-start rounded-xl border-2 border-yellow-400 bg-yellow-400/10 p-3.5 text-left transition';
+          badge.className = 'font-mono text-[11px] font-bold text-yellow-400';
+          badge.textContent = `MODE ${i} • AKTIF`;
+          label.className = 'mt-1 text-sm font-extrabold text-yellow-400';
+        } else {
+          card.className = 'mode-card flex flex-col items-start rounded-xl border border-zinc-800 bg-black p-3.5 text-left transition hover:border-zinc-600';
+          badge.className = 'font-mono text-[11px] font-bold text-zinc-500';
+          badge.textContent = `MODE ${i}`;
+          label.className = 'mt-1 text-sm font-extrabold text-white';
+        }
+      }
+
+      document.getElementById('activeModePill').textContent = `MODE ${modeId}: ${MODE_NAMES[modeId]}`;
+      addLog(`Ganti Mode Trading -> [${modeId}] ${MODE_NAMES[modeId]}`, 'info');
+      showToast(`Mode aktif: ${MODE_NAMES[modeId]}`);
+      pushRemoteStateIfConnected();
+    }
+
+    // ==========================================
+    // EMERGENCY CLOSE & CLOSE PER SISI
+    // ==========================================
+    function openConfirmCloseModal() {
+      document.getElementById('modalOpenCount').textContent = `${state.positions.length} posisi`;
+      const modal = document.getElementById('confirmCloseModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmCloseModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeEmergencyCloseAll() {
+      closeConfirmModal();
+      if (state.positions.length === 0) {
+        showToast('Tidak ada posisi aktif untuk ditutup.');
+        return;
+      }
+
+      let realizedPL = 0;
+      state.positions.forEach(p => {
+        realizedPL += calcPositionFloatingCent(p);
+      });
+
+      state.balance += realizedPL;
+      if (realizedPL >= 0) {
+        state.dailyWin += realizedPL;
+        state.winCount += state.positions.length;
+      } else {
+        state.dailyLoss += realizedPL;
+        state.lossCount += state.positions.length;
+      }
+
+      const closedCount = state.positions.length;
+      state.positions = [];
+      addLog(`EMERGENCY CLOSE ALL: ${closedCount} posisi ditutup (${formatMoney(realizedPL, true)})`, 'danger');
+      showToast(`Emergency Close: ${closedCount} posisi ditutup!`);
+      renderDashboard();
+      pushRemoteStateIfConnected(true);
+    }
+
+    function closeSidePositions(side) {
+      const targetList = state.positions.filter(p => p.type === side);
+      if (targetList.length === 0) {
+        showToast(`Tidak ada posisi ${side} aktif.`);
+        return;
+      }
+
+      let realizedPL = 0;
+      targetList.forEach(p => {
+        realizedPL += calcPositionFloatingCent(p);
+      });
+
+      state.balance += realizedPL;
+      if (realizedPL >= 0) {
+        state.dailyWin += realizedPL;
+        state.winCount += targetList.length;
+      } else {
+        state.dailyLoss += realizedPL;
+        state.lossCount += targetList.length;
+      }
+
+      state.positions = state.positions.filter(p => p.type !== side);
+      addLog(`CLOSE ${side}: ${targetList.length} layer ditutup (${formatMoney(realizedPL, true)})`, 'warn');
+      showToast(`Sisi ${side} ditutup (${formatMoney(realizedPL, true)})`);
+      renderDashboard();
+    }
+
+    // ==========================================
+    // KALKULASI FLOATING & RENDER DASHBOARD
+    // ==========================================
+    function calcPositionFloatingCent(pos) {
+      // Pada akun Cent XAUUSD, 1.00 harga gerak dengan 0.01 lot = 100 cent ($1)
+      const diff = pos.type === 'BUY'
+        ? (state.currentPrice - pos.openPrice)
+        : (pos.openPrice - state.currentPrice);
+      return diff * (pos.lot / 0.01) * 100.0;
+    }
+
+    function renderDashboard() {
+      let floatBuy = 0;
+      let floatSell = 0;
+      let buyCount = 0;
+      let sellCount = 0;
+
+      const tbody = document.getElementById('positionsTableBody');
+      tbody.innerHTML = '';
+
+      if (state.positions.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="px-4 py-8 text-center font-sans text-xs text-zinc-500">
+              Tidak ada posisi aktif saat ini. Menunggu sinyal entry baru...
+            </td>
+          </tr>`;
+      } else {
+        state.positions.forEach(pos => {
+          const pl = calcPositionFloatingCent(pos);
+          if (pos.type === 'BUY') {
+            floatBuy += pl;
+            buyCount++;
+          } else {
+            floatSell += pl;
+            sellCount++;
+          }
+
+          const typeBadge = pos.type === 'BUY'
+            ? '<span class="rounded bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-400">BUY</span>'
+            : '<span class="rounded bg-red-500/15 px-2 py-0.5 text-[11px] font-bold text-red-400">SELL</span>';
+
+          const plColor = pl >= 0 ? 'text-emerald-400' : 'text-red-400';
+
+          tbody.innerHTML += `
+            <tr class="hover:bg-zinc-900/60 transition">
+              <td class="px-3 py-2.5 text-zinc-400">#${pos.ticket}</td>
+              <td class="px-3 py-2.5 font-sans font-semibold text-zinc-200">${pos.comment}</td>
+              <td class="px-3 py-2.5">${typeBadge}</td>
+              <td class="px-3 py-2.5 text-white">${pos.lot.toFixed(2)}</td>
+              <td class="px-3 py-2.5 text-zinc-300">${pos.openPrice.toFixed(2)}</td>
+              <td class="px-3 py-2.5 text-yellow-400">${state.currentPrice.toFixed(2)}</td>
+              <td class="px-3 py-2.5 text-right font-bold ${plColor}">${formatMoney(pl, true)}</td>
+            </tr>`;
+        });
+      }
+
+      const totalFloat = floatBuy + floatSell;
+      const equity = state.balance + totalFloat;
+      const netToday = state.dailyWin + state.dailyLoss;
+      const floatPct = state.balance > 0 ? (totalFloat / state.balance) * 100 : 0;
+
+      // Update KPI Cards
+      const elTotalFloat = document.getElementById('metricTotalFloat');
+      elTotalFloat.textContent = formatMoney(totalFloat, true);
+      elTotalFloat.className = `mt-2 font-mono text-2xl font-extrabold ${totalFloat >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+
+      document.getElementById('floatPctBadge').textContent = `${floatPct >= 0 ? '+' : ''}${floatPct.toFixed(2)}%`;
+
+      const elFloatBuy = document.getElementById('metricFloatBuy');
+      elFloatBuy.textContent = formatMoney(floatBuy, true);
+      elFloatBuy.className = `font-mono ${floatBuy >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+
+      const elFloatSell = document.getElementById('metricFloatSell');
+      elFloatSell.textContent = formatMoney(floatSell, true);
+      elFloatSell.className = `font-mono ${floatSell >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+
+      const elNetToday = document.getElementById('metricNetToday');
+      elNetToday.textContent = formatMoney(netToday, true);
+      elNetToday.className = `mt-2 font-mono text-2xl font-extrabold ${netToday >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+
+      document.getElementById('metricDailyWin').textContent = formatMoney(state.dailyWin, false);
+      document.getElementById('metricDailyLoss').textContent = formatMoney(state.dailyLoss, false);
+
+      document.getElementById('metricBalance').textContent = formatMoney(state.balance, false);
+      document.getElementById('metricEquity').textContent = formatMoney(equity, false);
+      document.getElementById('metricIDRSub').textContent = `Rp ${(state.balance * state.idrRate).toLocaleString('id-ID', { maximumFractionDigits: 0 })}`;
+
+      const totalLayers = buyCount + sellCount;
+      document.getElementById('metricLayers').textContent = `B:${buyCount} | S:${sellCount}`;
+
+      const totalTrades = state.winCount + state.lossCount;
+      const winrate = totalTrades > 0 ? (state.winCount / totalTrades) * 100 : 0;
+      document.getElementById('metricWinrate').textContent = `${winrate.toFixed(1)}% WR`;
+
+      const riskBadge = document.getElementById('metricRiskBadge');
+      if (totalLayers <= 3) {
+        riskBadge.textContent = 'LOW RISK';
+        riskBadge.className = 'rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-400';
+      } else if (totalLayers <= 6) {
+        riskBadge.textContent = 'MEDIUM RISK';
+        riskBadge.className = 'rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-400';
+      } else {
+        riskBadge.textContent = 'HIGH RISK';
+        riskBadge.className = 'rounded bg-red-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-red-400';
+      }
+
+      document.getElementById('livePriceDisplay').textContent = `XAUUSD • ${state.currentPrice.toFixed(2)}`;
+      document.getElementById('metricSpread').textContent = `${state.spreadPts} Pts`;
+
+      // Daily Target Progress Bar (1,800,000)
+      const pctTarget = Math.min(100, Math.max(0, (netToday / state.dailyTarget) * 100));
+      document.getElementById('targetProgressText').textContent =
+        `${Math.max(0, netToday).toLocaleString('en-US', { maximumFractionDigits: 0 })} / ${state.dailyTarget.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+      document.getElementById('targetPercentBadge').textContent = `${pctTarget.toFixed(1)}%`;
+      document.getElementById('targetProgressBar').style.width = `${pctTarget}%`;
+    }
+
+    // ==========================================
+    // SIMULATOR TICK HARGA XAUUSD
+    // ==========================================
+    function simulateMarketMove(delta) {
+      state.currentPrice = Number((state.currentPrice + delta).toFixed(2));
+      renderDashboard();
+      addLog(`Market Move: XAUUSD -> ${state.currentPrice.toFixed(2)} (${delta >= 0 ? '+' : ''}${delta.toFixed(2)})`);
+    }
+
+    function spawnDemoLayer() {
+      if (!state.eaEnabled) {
+        showToast('EA sedang OFF! Aktifkan ON terlebih dahulu untuk membuka layer.');
+        addLog('Blocked layer baru karena status EA = OFF', 'warn');
+        return;
+      }
+      const isBuy = Math.random() > 0.5;
+      const side = isBuy ? 'BUY' : 'SELL';
+      const existingSideCount = state.positions.filter(p => p.type === side).length;
+      const nextLayer = existingSideCount + 1;
+      const nextLot = Number((0.01 * nextLayer).toFixed(2));
+      const modeTag = MODE_NAMES[state.currentMode].split(' ')[0];
+
+      state.positions.push({
+        ticket: Math.floor(51093000 + Math.random() * 9000),
+        comment: `${modeTag}_${side === 'BUY' ? 'Buy' : 'Sell'} L${nextLayer}`,
+        type: side,
+        lot: nextLot,
+        openPrice: state.currentPrice
+      });
+
+      addLog(`Auto-Entry [${MODE_NAMES[state.currentMode]}]: ${side} L${nextLayer} (${nextLot} lot) @ ${state.currentPrice.toFixed(2)}`, 'success');
+      renderDashboard();
+    }
+
+    // Tick otomatis setiap 1.5 detik
+    setInterval(() => {
+      // Update jam WIB
+      const now = new Date();
+      document.getElementById('serverClock').textContent = now.toTimeString().split(' ')[0] + ' WIB';
+
+      if (!state.isLiveBridge) {
+        const jitter = (Math.random() - 0.49) * 0.65;
+        state.currentPrice = Number((state.currentPrice + jitter).toFixed(2));
+        state.spreadPts = Math.floor(165 + Math.random() * 45);
+        renderDashboard();
+      }
+    }, 1500);
+
+    // ==========================================
+    // BRIDGE REST API CONFIG & MQL5 SNIPPET
+    // ==========================================
+    function openBridgeModal() {
+      document.getElementById('bridgeUrlInput').value = state.bridgeUrl;
+      document.getElementById('bridgeKeyInput').value = state.bridgeKey;
+      const modal = document.getElementById('bridgeModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBridgeModal() {
+      const modal = document.getElementById('bridgeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveBridgeConfig() {
+      const url = document.getElementById('bridgeUrlInput').value.trim();
+      const key = document.getElementById('bridgeKeyInput').value.trim();
+      if (!url) {
+        showToast('Masukkan URL Endpoint terlebih dahulu.');
+        return;
+      }
+      state.bridgeUrl = url;
+      state.bridgeKey = key;
+      state.isLiveBridge = true;
+      localStorage.setItem('tfx_bridge_url', url);
+      localStorage.setItem('tfx_bridge_key', key);
+
+      const badge = document.getElementById('connectionBadge');
+      badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-yellow-400/50 bg-yellow-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-yellow-400';
+      badge.innerHTML = '<span class="h-1.5 w-1.5 animate-pulse rounded-full bg-yellow-400"></span> MT5 BRIDGE SYNC';
+
+      addLog(`Bridge Endpoint disimpan: ${url}`, 'success');
+      showToast('Konfigurasi MT5 Bridge disimpan!');
+      closeBridgeModal();
+      pushRemoteStateIfConnected();
+    }
+
+    function resetToSimulator() {
+      state.isLiveBridge = false;
+      const badge = document.getElementById('connectionBadge');
+      badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400';
+      badge.innerHTML = '<span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span> LIVE SIMULATOR';
+      addLog('Beralih ke mode Live Simulator internal', 'info');
+      showToast('Mode Live Simulator aktif');
+      closeBridgeModal();
+    }
+
+    async function testBridgeConnection() {
+      const url = document.getElementById('bridgeUrlInput').value.trim();
+      const key = document.getElementById('bridgeKeyInput').value.trim();
+      if (!url) {
+        showToast('Isi URL Endpoint sebelum melakukan tes.');
+        return;
+      }
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (key) headers['X-Master-Key'] = key;
+        const resp = await fetch(url, { method: 'GET', headers });
+        if (resp.ok) {
+          showToast('Koneksi Bridge Berhasil (HTTP ' + resp.status + ')');
+          addLog(`Test Bridge OK (HTTP ${resp.status})`, 'success');
+        } else {
+          showToast('Endpoint merespons HTTP ' + resp.status);
+          addLog(`Test Bridge HTTP ${resp.status}`, 'warn');
+        }
+      } catch (err) {
+        showToast('Gagal menghubungi URL (Periksa CORS / URL)');
+        addLog('Test Bridge gagal: ' + err.message, 'danger');
+      }
+    }
+
+    async function pushRemoteStateIfConnected(forceCloseAll = false) {
+      if (!state.isLiveBridge || !state.bridgeUrl) return;
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.bridgeKey) headers['X-Master-Key'] = state.bridgeKey;
+        await fetch(state.bridgeUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            ea_enabled: state.eaEnabled,
+            mode: state.currentMode,
+            close_all: forceCloseAll,
+            updated_at: new Date().toISOString()
+          })
+        });
+      } catch (e) {
+        // Silent fail agar tidak mengganggu UI saat offline
+      }
+    }
+
+    function copyMqlSnippet() {
+      const textarea = document.getElementById('mqlSnippetArea');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      const btn = document.getElementById('copySnippetBtn');
+      btn.textContent = 'Tersalin ✓';
+      showToast('Kode MQL5 berhasil disalin ke clipboard!');
+      setTimeout(() => { btn.textContent = 'Copy Kode MQL5'; }, 2000);
+    }
+
+    // ==========================================
+    // HELPER LOG & TOAST
+    // ==========================================
+    function addLog(message, level = 'normal') {
+      const box = document.getElementById('activityLogBox');
+      const timeStr = new Date().toTimeString().split(' ')[0];
+      let colorClass = 'text-zinc-300';
+      if (level === 'success') colorClass = 'text-emerald-400';
+      if (level === 'warn') colorClass = 'text-amber-400';
+      if (level === 'danger') colorClass = 'text-red-400';
+      if (level === 'info') colorClass = 'text-yellow-400';
+
+      const item = document.createElement('div');
+      item.className = 'border-b border-zinc-900 pb-1.5 leading-snug';
+      item.innerHTML = `<span class="text-zinc-500">[${timeStr}]</span> <span class="${colorClass}">${message}</span>`;
+      box.prepend(item);
+    }
+
+    function clearLogs() {
+      document.getElementById('activityLogBox').innerHTML = '';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastNotification');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('translate-y-6', 'opacity-0');
+      el.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('translate-y-6', 'opacity-0');
+        el.classList.remove('translate-y-0', 'opacity-100');
+      }, 2800);
+    }
+
+    // Inisialisasi awal
+    addLog('Dashboard Remote TANGGUH FX V12.08 siap.', 'info');
+    addLog('Akun Cent (¢) terhubung • Mode aktif: SCALPER 2A.', 'success');
+    renderDashboard();
+  </script>
+</body>
+</html>
