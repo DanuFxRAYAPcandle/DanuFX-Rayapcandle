@@ -52,9 +52,8 @@
     </div>
   </div>
 
-  <!-- Dashboard Utama (Gaya Kartu Lama Lengkap) -->
+  <!-- Dashboard Utama -->
   <div id="dashboardRoot" class="hidden max-w-xl mx-auto px-3.5 py-4 space-y-4">
-    <!-- Header & Brand Card -->
     <header class="p-4 rounded-2xl bg-[#0c0d10] border border-zinc-800/90 space-y-3.5">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-start gap-3">
@@ -93,7 +92,7 @@
       </div>
     </header>
 
-    <!-- Master EA Remote Switch Card -->
+    <!-- Master EA Remote Switch -->
     <section class="p-4 rounded-2xl bg-[#0c0d10] border border-zinc-800/90 space-y-3.5">
       <div class="flex items-center justify-between text-[11px] font-mono tracking-wider">
         <span class="text-zinc-400 font-bold">MASTER EA REMOTE SWITCH</span>
@@ -151,13 +150,40 @@
         </div>
       </div>
 
+      <!-- Target Mingguan, Bulanan & Komentar EA -->
+      <div class="p-3.5 rounded-2xl bg-[#08090c] border border-zinc-800/80 space-y-2.5 font-mono text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <span class="text-[10px] text-zinc-500 block">TARGET &amp; % HARIAN</span>
+            <span id="dailyPctDisplay" class="text-amber-300 font-bold">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-zinc-500 block">TOTAL MINGGUAN</span>
+            <span id="weeklyDisplay" class="text-zinc-200 font-bold">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-zinc-500 block">TOTAL BULANAN</span>
+            <span id="monthlyDisplay" class="text-zinc-200 font-bold">-</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-zinc-500 block">TARGET &amp; % BULANAN</span>
+            <span id="monthlyPctDisplay" class="text-cyan-300 font-bold">-</span>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-zinc-800/80">
+          <span class="text-[10px] text-zinc-500 block">KOMENTAR / LOCK STATUS EA</span>
+          <p id="commentDisplay" class="text-xs text-zinc-200 mt-0.5 break-words">Menunggu telemetry EA...</p>
+        </div>
+      </div>
+
+      <!-- Tombol Close All selalu terlihat; jika izin server false, tetap beri info -->
       <button id="emergencyCloseBtn" type="button"
-        class="w-full py-3 rounded-xl bg-red-950/50 hover:bg-red-900/50 border border-red-700/60 text-red-200 font-mono font-bold text-xs tracking-wide hidden">
+        class="w-full py-3 rounded-xl bg-red-950/60 hover:bg-red-900/60 border border-red-700/70 text-red-200 font-mono font-bold text-xs tracking-wide transition">
         ⚠ EMERGENCY CLOSE ALL POSITIONS
       </button>
     </section>
 
-    <!-- Selector 6 Mode Card -->
+    <!-- Selector 6 Mode -->
     <section class="p-4 rounded-2xl bg-[#0c0d10] border border-zinc-800/90 space-y-3">
       <div>
         <h2 class="text-xs font-mono font-extrabold tracking-wider text-amber-300">SELECTOR MODE TRADING EA (6 MODE)</h2>
@@ -188,15 +214,13 @@
         <div>• Lisensi GitHub: <span class="text-zinc-200">https://raw.githubusercontent.com</span></div>
         <div id="apiAckDetail">• Ack terakhir: -</div>
       </div>
-      <button id="copyApiBtn" type="button"
-        class="w-full py-2 rounded-xl bg-amber-400 text-black font-bold">SALIN BRIDGE URL</button>
+      <button id="copyApiBtn" type="button" class="w-full py-2 rounded-xl bg-amber-400 text-black font-bold">SALIN BRIDGE URL</button>
     </div>
   </div>
 
   <script>
     const BRIDGE_URL = "https://script.google.com/macros/s/AKfycbxFlv7Wnves6P-vaMIOfa-_BQQHE9h8B3JhyXdCkwVXLYlkWM2IxdHjJXvR0VhYSHH0/exec";
 
-    // Urutan disamakan dengan OnChartEvent EA MT5 (0-5)
     const MODES = [
       [0, 'MARTINGALE', 'Penambahan / Multiplier + MA Cross SL'],
       [1, 'FULL MARGIN', 'Eksekusi agresif sesuai batas margin akun'],
@@ -209,7 +233,7 @@
     let sessionAuth = null;
     let currentCmd = { ea_enabled: true, mode: 5, close_all: false, cmd_id: 0 };
     let latestData = null;
-    let currencyMode = 'USD'; // CENT | USD | IDR
+    let currencyMode = 'USD';
     let pollTimer = null;
 
     document.getElementById('apiUrlText').textContent = BRIDGE_URL;
@@ -227,7 +251,7 @@
       if (!Number.isFinite(num)) return '-';
       if (currencyMode === 'CENT') {
         const c = num * 100;
-        return (c >= 0 ? '' : '-') + Math.abs(c).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + '¢';
+        return (c >= 0 ? '' : '-') + Math.abs(c).toLocaleString('en-US', { maximumFractionDigits: 0 }) + '¢';
       }
       if (currencyMode === 'IDR') {
         const r = num * 16000;
@@ -333,12 +357,34 @@
       flEl.textContent = hasTel ? formatMoney(floating) : '-';
       flEl.className = `font-bold ${floating >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
 
-      const targetVal = tel.daily_target ?? tel.target_daily;
-      document.getElementById('targetDisplay').textContent = targetVal !== undefined && targetVal !== null ? formatMoney(targetVal) : '-';
+      const dailyTarget = Number(tel.daily_target ?? tel.target_daily ?? 0);
+      document.getElementById('targetDisplay').textContent = dailyTarget > 0 ? formatMoney(dailyTarget) : '-';
+
+      const dailyPct = dailyTarget > 0 ? ((profit / dailyTarget) * 100).toFixed(1) + '%' : '-';
+      document.getElementById('dailyPctDisplay').textContent = dailyTarget > 0 ? `${formatMoney(dailyTarget)} (${dailyPct})` : '-';
+
+      const weeklyVal = tel.profit_weekly ?? tel.weekly_profit;
+      document.getElementById('weeklyDisplay').textContent = weeklyVal !== undefined && weeklyVal !== null ? formatMoney(weeklyVal) : '-';
+
+      const monthlyVal = tel.profit_monthly ?? tel.monthly_profit;
+      document.getElementById('monthlyDisplay').textContent = monthlyVal !== undefined && monthlyVal !== null ? formatMoney(monthlyVal) : '-';
+
+      const monthlyTarget = Number(tel.monthly_target ?? tel.target_monthly ?? 0);
+      const monthlyPct = monthlyTarget > 0 && monthlyVal !== undefined ? ((Number(monthlyVal) / monthlyTarget) * 100).toFixed(1) + '%' : '-';
+      document.getElementById('monthlyPctDisplay').textContent = monthlyTarget > 0 ? `${formatMoney(monthlyTarget)} (${monthlyPct})` : '-';
+
+      const commentText = tel.comment || tel.status_comment || tel.lock_reason ||
+        (hasTel ? `Mode aktif di EA: ${tel.mode ?? currentCmd.mode} • Orders: ${tel.positions ?? 0}` : 'Menunggu telemetry EA...');
+      document.getElementById('commentDisplay').textContent = commentText;
 
       const modeName = (MODES.find(m => m[0] === currentCmd.mode) || [currentCmd.mode, 'CUSTOM'])[1];
       document.getElementById('activeModeBadge').textContent = `MODE ${currentCmd.mode}: ${modeName}`;
-      document.getElementById('emergencyCloseBtn').classList.toggle('hidden', !data.allow_close_all);
+
+      const closeBtn = document.getElementById('emergencyCloseBtn');
+      closeBtn.classList.remove('hidden');
+      closeBtn.textContent = data.allow_close_all
+        ? '⚠ EMERGENCY CLOSE ALL POSITIONS'
+        : '⚠ EMERGENCY CLOSE ALL (BUTUH IZIN ROLE)';
 
       const ackStatus = data.ack ? `${data.ack.status || 'APPLIED'} (#${data.ack.cmd_id})` : '-';
       document.getElementById('cmdFeedback').textContent = `Cmd ID: ${currentCmd.cmd_id} • Ack: ${ackStatus}`;
@@ -468,6 +514,10 @@
       sendCommand({ ea_enabled: !currentCmd.ea_enabled, close_all: false })
     );
     document.getElementById('emergencyCloseBtn').addEventListener('click', () => {
+      if (latestData && !latestData.allow_close_all) {
+        alert('Akun ini belum mengaktifkan izin Close All di database lisensi.');
+        return;
+      }
       if (confirm('Tutup SEMUA posisi terbuka di akun ini?')) {
         sendCommand({ close_all: true });
       }
