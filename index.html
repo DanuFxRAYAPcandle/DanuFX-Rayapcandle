@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TANGGUH FX V12.08 | Danu FX Remote Command Center</title>
+  <title>TANGGUH FX V12.08 | Danu Trading Co</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,121 +22,197 @@
     };
   </script>
 </head>
-<body class="bg-zinc-950 text-zinc-100 min-h-screen">
-  <!-- Gerbang Login Wajib -->
+<body class="bg-[#050506] text-zinc-100 min-h-screen font-sans selection:bg-amber-400 selection:text-black">
+  <!-- Gerbang Login -->
   <div id="loginGate" class="max-w-md mx-auto px-4 py-14">
-    <div class="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 shadow-xl">
-      <div class="flex items-center gap-3 mb-4">
-        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center font-mono font-bold text-amber-300">DFX</div>
+    <div class="p-6 rounded-2xl bg-[#0c0d10] border border-zinc-800/90 shadow-2xl">
+      <div class="flex items-center gap-3.5 mb-5 pb-4 border-b border-zinc-800">
+        <div class="w-12 h-12 rounded-xl bg-amber-400/10 border border-amber-400/60 flex items-center justify-center font-mono font-extrabold text-amber-300 text-sm">
+          DFX
+        </div>
         <div>
-          <h1 class="text-base font-bold tracking-tight">TANGGUH FX V12.08</h1>
-          <p class="text-xs text-zinc-400">Masuk dengan Account ID &amp; Token lisensi</p>
+          <h1 class="text-sm font-extrabold tracking-wide text-white">TANGGUH FX V12.08</h1>
+          <p class="text-[11px] text-zinc-400">Danu Trading Co • Remote Command &amp; Equity Monitor</p>
         </div>
       </div>
 
-      <label class="block text-xs text-zinc-400 mb-1" for="loginAccount">Account ID MT5</label>
-      <input id="loginAccount" type="text" autocomplete="username" placeholder="Contoh: 279853148"
-        class="w-full mb-3 px-3 py-2.5 rounded-lg bg-zinc-950 border border-zinc-700 font-mono text-sm focus:outline-none focus:border-emerald-400" />
+      <label class="block text-[11px] font-mono text-zinc-400 mb-1" for="loginAccount">ACCOUNT ID MT5</label>
+      <input id="loginAccount" type="text" autocomplete="username" placeholder="434089418"
+        class="w-full mb-3 px-3.5 py-2.5 rounded-xl bg-[#070709] border border-zinc-800 font-mono text-xs text-white focus:outline-none focus:border-amber-400" />
 
-      <label class="block text-xs text-zinc-400 mb-1" for="loginToken">Token / Password Lisensi</label>
-      <input id="loginToken" type="password" autocomplete="current-password" placeholder="Masukkan token akun"
-        class="w-full mb-4 px-3 py-2.5 rounded-lg bg-zinc-950 border border-zinc-700 font-mono text-sm focus:outline-none focus:border-emerald-400" />
+      <label class="block text-[11px] font-mono text-zinc-400 mb-1" for="loginToken">TOKEN LISENSI</label>
+      <input id="loginToken" type="password" autocomplete="current-password" placeholder="Masukkan token"
+        class="w-full mb-4 px-3.5 py-2.5 rounded-xl bg-[#070709] border border-zinc-800 font-mono text-xs text-white focus:outline-none focus:border-amber-400" />
 
       <button id="loginBtn" type="button"
-        class="w-full py-2.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-zinc-950 font-semibold text-sm transition">
-        Masuk ke Dashboard
+        class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-mono font-extrabold text-xs tracking-wide transition">
+        MASUK COMMAND CENTER
       </button>
-      <p id="loginError" class="text-xs text-red-400 mt-3 hidden"></p>
+      <p id="loginError" class="text-xs text-red-400 font-mono mt-3 hidden"></p>
     </div>
   </div>
 
-  <!-- Dashboard Utama (Tersembunyi sebelum login valid) -->
-  <div id="dashboardRoot" class="hidden max-w-xl mx-auto px-4 py-6 space-y-5">
-    <header class="flex items-start justify-between gap-3 p-4 rounded-2xl bg-zinc-900 border border-zinc-800">
-      <div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="font-bold text-base">TANGGUH FX V12.08</span>
-          <span id="bridgeBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            ● LIVE BRIDGE
-          </span>
+  <!-- Dashboard Utama (Gaya Kartu Lama Lengkap) -->
+  <div id="dashboardRoot" class="hidden max-w-xl mx-auto px-3.5 py-4 space-y-4">
+    <!-- Header & Brand Card -->
+    <header class="p-4 rounded-2xl bg-[#0c0d10] border border-zinc-800/90 space-y-3.5">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-12 h-12 rounded-xl bg-amber-400/10 border border-amber-400/60 flex items-center justify-center font-mono font-extrabold text-amber-300 text-sm shrink-0">
+            DFX
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-base tracking-wide text-white">TANGGUH FX V12.08</span>
+              <span id="bridgeBadge" class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+                ● LIVE BRIDGE
+              </span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-0.5">Danu Trading Co • Remote Command &amp; Equity Monitor</p>
+            <p class="text-[11px] font-mono text-zinc-500">(085122233331)</p>
+          </div>
         </div>
-        <p class="text-xs text-zinc-400 mt-0.5">Danu Trading Co • Remote Command &amp; Equity Monitor</p>
-      </div>
-      <button id="logoutBtn" type="button"
-        class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200">
-        Logout
-      </button>
-    </header>
-
-    <section class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-3">
-      <div class="flex items-center justify-between text-xs text-zinc-400 font-mono">
-        <span>MASTER EA REMOTE SWITCH</span>
-        <span id="clockText">--:--:-- WIB</span>
-      </div>
-
-      <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-zinc-950 border border-zinc-800">
-        <div>
-          <div class="text-xs text-zinc-400">Status Eksekusi EA</div>
-          <div id="eaStatusText" class="text-lg font-extrabold text-emerald-400 mt-0.5">EA RUNNING (ON)</div>
-          <div id="symbolHint" class="text-xs text-zinc-400 mt-1">Menunggu telemetri chart...</div>
-        </div>
-        <button id="toggleEaBtn" type="button"
-          class="px-5 py-2.5 rounded-full bg-emerald-400 text-zinc-950 font-mono font-bold text-sm">
-          ON
+        <button id="logoutBtn" type="button"
+          class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-mono text-zinc-200 shrink-0">
+          Logout
         </button>
       </div>
 
-      <div class="grid grid-cols-2 gap-3 text-xs font-mono">
-        <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800">
-          <div class="text-zinc-500">Account Login</div>
-          <div id="accDisplay" class="text-zinc-100 mt-0.5">-</div>
+      <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
+        <div class="inline-flex p-1 rounded-xl bg-[#070709] border border-zinc-800 font-mono text-[11px]">
+          <button type="button" data-curr="CENT" class="curr-btn px-3 py-1.5 rounded-lg text-zinc-300">CENT (¢)</button>
+          <button type="button" data-curr="USD" class="curr-btn px-3 py-1.5 rounded-lg bg-amber-400 text-black font-bold">USD ($)</button>
+          <button type="button" data-curr="IDR" class="curr-btn px-3 py-1.5 rounded-lg text-zinc-300">IDR (Rp)</button>
         </div>
-        <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800">
-          <div class="text-zinc-500">Symbol / Status</div>
-          <div id="symDisplay" class="text-amber-300 mt-0.5">-</div>
+
+        <button id="apiModalBtn" type="button"
+          class="px-3.5 py-2 rounded-xl bg-[#121318] hover:bg-zinc-800 border border-zinc-700/80 text-xs font-mono text-zinc-200 flex items-center gap-1.5">
+          <span>🔗</span>
+          <span>MT5 Bridge API</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Master EA Remote Switch Card -->
+    <section class="p-4 rounded-2xl bg-[#0c0d10] border border-zinc-800/90 space-y-3.5">
+      <div class="flex items-center justify-between text-[11px] font-mono tracking-wider">
+        <span class="text-zinc-400 font-bold">MASTER EA REMOTE SWITCH</span>
+        <span id="clockText" class="text-amber-300 font-bold">--:--:-- WIB</span>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-[#08090c] border border-zinc-800/80 flex items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs text-zinc-400">Status Eksekusi EA</div>
+          <div id="eaStatusText" class="text-2xl font-extrabold tracking-tight text-emerald-400">EA RUNNING (ON)</div>
+          <p id="eaDescText" class="text-xs text-zinc-400 leading-relaxed">
+            Auto-entry, layering &amp; trailing aktif di chart <span id="eaChartSymbol" class="text-zinc-200 font-mono">-</span>.
+          </p>
         </div>
-        <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800">
-          <div class="text-zinc-500">Balance / Equity</div>
-          <div id="balDisplay" class="text-zinc-100 mt-0.5">-</div>
+
+        <button id="toggleEaBtn" type="button" aria-label="Toggle EA"
+          class="w-24 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/60 p-1 flex items-center justify-end transition shrink-0">
+          <span id="toggleThumb" class="w-10 h-10 rounded-full bg-emerald-400 text-black font-mono font-extrabold text-xs flex items-center justify-center shadow">
+            ON
+          </span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 font-mono">
+        <div class="p-3 rounded-xl bg-[#08090c] border border-zinc-800/80">
+          <div class="text-[11px] text-zinc-500">Account Login</div>
+          <div id="accDisplay" class="text-sm font-bold text-white mt-0.5">-</div>
         </div>
-        <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800">
-          <div class="text-zinc-500">Profit Today / Role</div>
-          <div id="roleDisplay" class="text-zinc-100 mt-0.5">-</div>
+        <div class="p-3 rounded-xl bg-[#08090c] border border-zinc-800/80">
+          <div class="text-[11px] text-zinc-500">Symbol / Status</div>
+          <div id="symDisplay" class="text-sm font-bold text-amber-300 mt-0.5">-</div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#08090c] border border-zinc-800/80">
+          <div class="text-[11px] text-zinc-500">Balance / Equity</div>
+          <div id="balEqDisplay" class="text-xs font-bold text-white mt-1">-</div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#08090c] border border-zinc-800/80">
+          <div class="text-[11px] text-zinc-500">Profit Today / Role</div>
+          <div id="profitRoleDisplay" class="text-xs font-bold mt-1">-</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 font-mono text-[11px]">
+        <div class="px-3 py-2 rounded-xl bg-[#08090c] border border-zinc-800/70">
+          <span class="text-zinc-500 block text-[10px]">FLOATING</span>
+          <span id="floatDisplay" class="font-bold">-</span>
+        </div>
+        <div class="px-3 py-2 rounded-xl bg-[#08090c] border border-zinc-800/70">
+          <span class="text-zinc-500 block text-[10px]">TARGET HARIAN</span>
+          <span id="targetDisplay" class="font-bold text-zinc-200">-</span>
+        </div>
+        <div class="px-3 py-2 rounded-xl bg-[#08090c] border border-zinc-800/70">
+          <span class="text-zinc-500 block text-[10px]">LAST SYNC</span>
+          <span id="syncHint" class="font-bold text-zinc-300">WAIT</span>
         </div>
       </div>
 
       <button id="emergencyCloseBtn" type="button"
-        class="w-full py-3 rounded-xl bg-red-950/70 hover:bg-red-900/70 border border-red-700/60 text-red-200 font-semibold text-sm hidden">
+        class="w-full py-3 rounded-xl bg-red-950/50 hover:bg-red-900/50 border border-red-700/60 text-red-200 font-mono font-bold text-xs tracking-wide hidden">
         ⚠ EMERGENCY CLOSE ALL POSITIONS
       </button>
     </section>
 
-    <section class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-3">
-      <div class="flex items-center justify-between">
-        <div class="text-xs font-mono text-zinc-400">SELECTOR MODE TRADING EA (0–5)</div>
-        <span id="activeModeBadge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">
+    <!-- Selector 6 Mode Card -->
+    <section class="p-4 rounded-2xl bg-[#0c0d10] border border-zinc-800/90 space-y-3">
+      <div>
+        <h2 class="text-xs font-mono font-extrabold tracking-wider text-amber-300">SELECTOR MODE TRADING EA (6 MODE)</h2>
+        <p class="text-xs text-zinc-400 mt-0.5">Sinkron dengan tombol panel chart MT5 (currentModeTrade 0–5)</p>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <span id="activeModeBadge" class="px-3 py-1 rounded-lg bg-amber-400/15 border border-amber-400/50 text-amber-300 font-mono font-bold text-xs">
           MODE 5: SCALPER 2A
         </span>
+        <span id="cmdFeedback" class="text-[11px] font-mono text-zinc-400">Cmd ID: 0 • Ack: -</span>
       </div>
-      <div id="modeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-      <p id="cmdFeedback" class="text-xs text-zinc-400 font-mono">Cmd ID: 0 • Ack: -</p>
+
+      <div id="modeGrid" class="space-y-2.5"></div>
     </section>
   </div>
 
+  <!-- Modal Bridge API -->
+  <div id="apiModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+    <div class="w-full max-w-md p-5 rounded-2xl bg-[#0c0d10] border border-zinc-700 space-y-3 font-mono text-xs">
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-amber-300">MT5 BRIDGE API</span>
+        <button id="closeApiModalBtn" type="button" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <div class="p-3 rounded-xl bg-black border border-zinc-800 break-all text-[11px] text-zinc-300" id="apiUrlText"></div>
+      <div class="text-[11px] text-zinc-400 space-y-1">
+        <div>• Allow WebRequest: <span class="text-zinc-200">https://script.google.com</span></div>
+        <div>• Lisensi GitHub: <span class="text-zinc-200">https://raw.githubusercontent.com</span></div>
+        <div id="apiAckDetail">• Ack terakhir: -</div>
+      </div>
+      <button id="copyApiBtn" type="button"
+        class="w-full py-2 rounded-xl bg-amber-400 text-black font-bold">SALIN BRIDGE URL</button>
+    </div>
+  </div>
+
   <script>
-   const BRIDGE_URL = "https://script.google.com/macros/s/AKfycbxFlv7Wnves6P-vaMIOfa-_BQQHE9h8B3JhyXdCkwVXLYlkWM2IxdHjJXvR0VhYSHH0/exec"
+    const BRIDGE_URL = "https://script.google.com/macros/s/AKfycbxFlv7Wnves6P-vaMIOfa-_BQQHE9h8B3JhyXdCkwVXLYlkWM2IxdHjJXvR0VhYSHH0/exec";
+
+    // Urutan disamakan dengan OnChartEvent EA MT5 (0-5)
     const MODES = [
-      [0, 'MARTINGALE'],
-      [1, 'HEDGING'],
-      [2, 'SEMI ONE SHOT'],
-      [3, 'FULL MARGIN'],
-      [4, 'SNIPER / NEWS'],
-      [5, 'SCALPER 2A']
+      [0, 'MARTINGALE', 'Penambahan / Multiplier + MA Cross SL'],
+      [1, 'FULL MARGIN', 'Eksekusi agresif sesuai batas margin akun'],
+      [2, 'SEMI ONESHOT', 'Single entry terukur dengan manajemen target'],
+      [3, 'SNIPER', 'Entry presisi filter indikator & sesi'],
+      [4, 'ASISTEN', 'Mode bantu kontrol posisi & proteksi'],
+      [5, 'SCALPER 2A', 'Scalping cepat dengan kontrol layer & MA']
     ];
 
     let sessionAuth = null;
     let currentCmd = { ea_enabled: true, mode: 5, close_all: false, cmd_id: 0 };
+    let latestData = null;
+    let currencyMode = 'USD'; // CENT | USD | IDR
     let pollTimer = null;
+
+    document.getElementById('apiUrlText').textContent = BRIDGE_URL;
 
     function updateClock() {
       const now = new Date();
@@ -146,29 +222,68 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    function renderModeButtons() {
+    function formatMoney(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return '-';
+      if (currencyMode === 'CENT') {
+        const c = num * 100;
+        return (c >= 0 ? '' : '-') + Math.abs(c).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + '¢';
+      }
+      if (currencyMode === 'IDR') {
+        const r = num * 16000;
+        return (r >= 0 ? 'Rp ' : '-Rp ') + Math.abs(r).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+      }
+      return (num >= 0 ? '$' : '-$') + Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function setBridgeBadge(state, text) {
+      const el = document.getElementById('bridgeBadge');
+      if (state === 'live') {
+        el.className = 'text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+      } else if (state === 'warn') {
+        el.className = 'text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40';
+      } else {
+        el.className = 'text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-300 border border-red-500/40';
+      }
+      el.textContent = text;
+    }
+
+    function renderModeCards() {
       const grid = document.getElementById('modeGrid');
       grid.innerHTML = '';
-      MODES.forEach(([id, label]) => {
+      MODES.forEach(([id, label, desc]) => {
         const active = Number(currentCmd.mode) === id;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = active
-          ? 'p-2.5 rounded-xl bg-amber-400 text-zinc-950 font-semibold text-xs text-left'
-          : 'p-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-xs text-left';
-        btn.innerHTML = `<div class="font-mono opacity-75">MODE ${id}</div><div>${label}</div>`;
-        btn.addEventListener('click', () => sendCommand({ mode: id, close_all: false }));
-        grid.appendChild(btn);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = active
+          ? 'w-full p-3.5 rounded-2xl bg-amber-400/10 border border-amber-400/70 text-left transition flex items-start justify-between gap-3'
+          : 'w-full p-3.5 rounded-2xl bg-[#08090c] hover:bg-[#101218] border border-zinc-800/90 text-left transition flex items-start justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <div class="text-[11px] font-mono ${active ? 'text-amber-300 font-bold' : 'text-zinc-500'}">MODE ${id}</div>
+            <div class="text-sm font-extrabold ${active ? 'text-amber-200' : 'text-white'} mt-0.5">${label}</div>
+            <div class="text-xs text-zinc-400 mt-0.5">${desc}</div>
+          </div>
+          <span class="w-3 h-3 rounded-full mt-1.5 shrink-0 ${active ? 'bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.9)]' : 'bg-zinc-700'}"></span>
+        `;
+        card.addEventListener('click', () => sendCommand({ mode: id, close_all: false }));
+        grid.appendChild(card);
       });
     }
 
     async function fetchState(account, token) {
       const url = `${BRIDGE_URL}?account=${encodeURIComponent(account)}&token=${encodeURIComponent(token)}&_=${Date.now()}`;
       const res = await fetch(url, { cache: 'no-store' });
-      return res.json();
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        throw new Error(`HTTP ${res.status}: respons bukan JSON`);
+      }
     }
 
     function applyPayload(data) {
+      latestData = data;
       const tel = data.telemetry || data.state || {};
       const cmd = data.command || currentCmd;
       currentCmd = {
@@ -181,39 +296,56 @@
       const enabled = currentCmd.ea_enabled;
       const statusEl = document.getElementById('eaStatusText');
       statusEl.textContent = enabled ? 'EA RUNNING (ON)' : 'EA PAUSED (OFF)';
-      statusEl.className = enabled
-        ? 'text-lg font-extrabold text-emerald-400 mt-0.5'
-        : 'text-lg font-extrabold text-amber-300 mt-0.5';
+      statusEl.className = enabled ? 'text-2xl font-extrabold tracking-tight text-emerald-400' : 'text-2xl font-extrabold tracking-tight text-amber-300';
 
       const toggleBtn = document.getElementById('toggleEaBtn');
-      toggleBtn.textContent = enabled ? 'ON' : 'OFF';
-      toggleBtn.className = enabled
-        ? 'px-5 py-2.5 rounded-full bg-emerald-400 text-zinc-950 font-mono font-bold text-sm'
-        : 'px-5 py-2.5 rounded-full bg-zinc-700 text-zinc-100 font-mono font-bold text-sm';
+      const thumb = document.getElementById('toggleThumb');
+      if (enabled) {
+        toggleBtn.className = 'w-24 h-12 rounded-full bg-emerald-500/20 border border-emerald-400/60 p-1 flex items-center justify-end transition shrink-0';
+        thumb.className = 'w-10 h-10 rounded-full bg-emerald-400 text-black font-mono font-extrabold text-xs flex items-center justify-center shadow';
+        thumb.textContent = 'ON';
+      } else {
+        toggleBtn.className = 'w-24 h-12 rounded-full bg-zinc-800 border border-zinc-600 p-1 flex items-center justify-start transition shrink-0';
+        thumb.className = 'w-10 h-10 rounded-full bg-zinc-400 text-black font-mono font-extrabold text-xs flex items-center justify-center shadow';
+        thumb.textContent = 'OFF';
+      }
 
       const sym = tel.symbol || '-';
-      const hasTel = Boolean(tel && tel.account);
-      document.getElementById('symbolHint').textContent = hasTel
-        ? `Update: ${tel.updated_at || '-'}`
-        : 'Belum ada telemetri masuk untuk akun ini.';
+      document.getElementById('eaChartSymbol').textContent = sym;
 
+      const hasTel = Boolean(tel && tel.account);
+      document.getElementById('syncHint').textContent = hasTel ? (tel.updated_at ? tel.updated_at.slice(11, 19) + 'Z' : 'SYNC') : 'IDLE';
       document.getElementById('accDisplay').textContent = `${data.account} • ${hasTel ? 'Live' : 'Idle'}`;
       document.getElementById('symDisplay').textContent = `${sym} • ${hasTel ? 'SYNC' : 'WAIT'}`;
-      document.getElementById('balDisplay').textContent = hasTel
-        ? `${tel.balance ?? '-'} / ${tel.equity ?? '-'}`
-        : '-';
-      document.getElementById('roleDisplay').textContent =
-        `${tel.profit_today ?? 0} / ${(data.role || 'buyer').toUpperCase()}`;
+
+      const bal = Number(tel.balance ?? 0);
+      const eq = Number(tel.equity ?? 0);
+      document.getElementById('balEqDisplay').textContent = hasTel ? `${formatMoney(bal)} / ${formatMoney(eq)}` : '-';
+
+      const profit = Number(tel.profit_today ?? 0);
+      const role = (data.role || 'buyer').toUpperCase();
+      const prEl = document.getElementById('profitRoleDisplay');
+      prEl.textContent = hasTel ? `${formatMoney(profit)} / ${role}` : `- / ${role}`;
+      prEl.className = `text-xs font-bold mt-1 ${profit >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+
+      const floating = Number(tel.floating ?? 0);
+      const flEl = document.getElementById('floatDisplay');
+      flEl.textContent = hasTel ? formatMoney(floating) : '-';
+      flEl.className = `font-bold ${floating >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+
+      const targetVal = tel.daily_target ?? tel.target_daily;
+      document.getElementById('targetDisplay').textContent = targetVal !== undefined && targetVal !== null ? formatMoney(targetVal) : '-';
 
       const modeName = (MODES.find(m => m[0] === currentCmd.mode) || [currentCmd.mode, 'CUSTOM'])[1];
       document.getElementById('activeModeBadge').textContent = `MODE ${currentCmd.mode}: ${modeName}`;
       document.getElementById('emergencyCloseBtn').classList.toggle('hidden', !data.allow_close_all);
 
-      const ackStatus = data.ack ? `${data.ack.status} (#${data.ack.cmd_id})` : '-';
-      document.getElementById('cmdFeedback').textContent =
-        `Cmd ID: ${currentCmd.cmd_id} • Ack: ${ackStatus}`;
+      const ackStatus = data.ack ? `${data.ack.status || 'APPLIED'} (#${data.ack.cmd_id})` : '-';
+      document.getElementById('cmdFeedback').textContent = `Cmd ID: ${currentCmd.cmd_id} • Ack: ${ackStatus}`;
+      document.getElementById('apiAckDetail').textContent = `• Ack terakhir: ${ackStatus}`;
 
-      renderModeButtons();
+      setBridgeBadge('live', '● LIVE BRIDGE');
+      renderModeCards();
     }
 
     async function sendCommand(override) {
@@ -229,20 +361,30 @@
         }
       };
 
-      // Apps Script Web App menerima text/plain tanpa preflight CORS bermasalah
-      const res = await fetch(BRIDGE_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const out = await res.json();
-      if (!out.ok) {
-        document.getElementById('cmdFeedback').textContent = 'Error: ' + (out.error || 'FAILED');
-        return;
+      setBridgeBadge('warn', '● SENDING...');
+      try {
+        const res = await fetch(BRIDGE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        const out = JSON.parse(text);
+        if (!out.ok) {
+          document.getElementById('cmdFeedback').textContent = 'Error: ' + (out.error || 'FAILED');
+          setBridgeBadge('err', '● CMD ERR');
+          return;
+        }
+        currentCmd = out.command;
+        renderModeCards();
+        const modeName = (MODES.find(m => m[0] === currentCmd.mode) || [currentCmd.mode, 'CUSTOM'])[1];
+        document.getElementById('activeModeBadge').textContent = `MODE ${currentCmd.mode}: ${modeName}`;
+        document.getElementById('cmdFeedback').textContent = `Cmd ID: ${currentCmd.cmd_id} • Terkirim (Menunggu Ack)`;
+        setBridgeBadge('live', '● LIVE BRIDGE');
+      } catch (e) {
+        document.getElementById('cmdFeedback').textContent = 'Error: ' + e.message;
+        setBridgeBadge('err', '● DISCONNECT');
       }
-      currentCmd = out.command;
-      renderModeButtons();
-      document.getElementById('cmdFeedback').textContent = `Cmd ID: ${currentCmd.cmd_id} • Terkirim`;
     }
 
     async function handleLogin(prefill) {
@@ -266,11 +408,7 @@
           return;
         }
 
-        sessionAuth = {
-          account,
-          token,
-          readOnly: Boolean(data.read_only)
-        };
+        sessionAuth = { account, token, readOnly: Boolean(data.read_only) };
         sessionStorage.setItem('dfx_session', JSON.stringify(sessionAuth));
 
         document.getElementById('loginGate').classList.add('hidden');
@@ -280,14 +418,50 @@
         clearInterval(pollTimer);
         pollTimer = setInterval(async () => {
           if (!sessionAuth) return;
-          const latest = await fetchState(sessionAuth.account, sessionAuth.token);
-          if (latest.ok) applyPayload(latest);
+          try {
+            const latest = await fetchState(sessionAuth.account, sessionAuth.token);
+            if (latest.ok) applyPayload(latest);
+            else setBridgeBadge('warn', '● ' + (latest.error || 'AUTH ERR'));
+          } catch (_) {
+            setBridgeBadge('err', '● RETRYING...');
+          }
         }, 4000);
       } catch (e) {
-        errEl.textContent = 'Gagal menghubungi bridge.';
+        errEl.textContent = 'Gagal menghubungi bridge: ' + e.message;
         errEl.classList.remove('hidden');
       }
     }
+
+    document.querySelectorAll('.curr-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currencyMode = btn.dataset.curr;
+        document.querySelectorAll('.curr-btn').forEach(b => {
+          const isSel = b.dataset.curr === currencyMode;
+          b.className = isSel
+            ? 'curr-btn px-3 py-1.5 rounded-lg bg-amber-400 text-black font-bold'
+            : 'curr-btn px-3 py-1.5 rounded-lg text-zinc-300';
+        });
+        if (latestData) applyPayload(latestData);
+      });
+    });
+
+    document.getElementById('apiModalBtn').addEventListener('click', () => {
+      const m = document.getElementById('apiModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    });
+    document.getElementById('closeApiModalBtn').addEventListener('click', () => {
+      const m = document.getElementById('apiModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+    document.getElementById('copyApiBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(BRIDGE_URL);
+        document.getElementById('copyApiBtn').textContent = 'TERSALIN!';
+        setTimeout(() => { document.getElementById('copyApiBtn').textContent = 'SALIN BRIDGE URL'; }, 1500);
+      } catch (_) {}
+    });
 
     document.getElementById('loginBtn').addEventListener('click', () => handleLogin());
     document.getElementById('toggleEaBtn').addEventListener('click', () =>
