@@ -12,15 +12,19 @@
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
     .wrap{max-width:1120px;margin:0 auto;padding:18px}
+    .login-box{
+      max-width:400px;margin:90px auto;background:var(--card);border:1px solid var(--line);
+      border-radius:14px;padding:24px;text-align:center
+    }
     .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
-    .brand{display:flex;align-items:center;gap:10px}
+    .brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
     .badge{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);background:#171c28}
     .badge.live{color:var(--ok);border-color:rgba(34,197,94,.4)}
     .badge.sim{color:var(--warn);border-color:rgba(245,158,11,.4)}
     .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     select,input,button{
       background:var(--card);color:var(--txt);border:1px solid var(--line);
-      border-radius:8px;padding:8px 10px;font:inherit
+      border-radius:8px;padding:9px 12px;font:inherit
     }
     button{cursor:pointer;font-weight:600}
     button.primary{background:var(--gold);color:#111;border-color:var(--gold)}
@@ -34,25 +38,36 @@
     .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
     .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #1f2634;font-size:13px}
     .kv:last-child{border-bottom:0}
-    .msg{margin-top:10px;font-size:12px;color:var(--mut);min-height:18px}
+    .msg{margin-top:10px;font-size:12px;min-height:18px}
     .ok{color:var(--ok)} .bad{color:var(--bad)}
+    .hidden{display:none !important}
   </style>
 </head>
 <body>
-<div class="wrap">
+
+<div id="loginScreen" class="wrap">
+  <div class="login-box">
+    <h2 style="margin:0 0 6px;color:var(--gold)">TANGGUH FX V12.08</h2>
+    <div class="sub" style="margin-bottom:16px">Masukkan Kode Unik Akses Akun MT5</div>
+    <input id="codeInput" placeholder="Contoh: RAYAP-01" style="width:100%;text-align:center;text-transform:uppercase;letter-spacing:.08em" />
+    <button id="btnLogin" class="primary" style="width:100%;margin-top:10px">Masuk Dashboard</button>
+    <div id="loginMsg" class="msg bad"></div>
+  </div>
+</div>
+
+<div id="dashScreen" class="wrap hidden">
   <div class="top">
     <div class="brand">
       <h2 style="margin:0;font-size:18px">TANGGUH FX V12.08</h2>
       <span id="connBadge" class="badge sim">WAITING</span>
+      <span id="accBadge" class="badge">ID: -</span>
       <span id="syncInfo" class="sub" style="margin:0"></span>
     </div>
 
     <div class="bar">
-      <select id="accountSelect" title="Pilih Account ID"></select>
-      <input id="accountInput" placeholder="Account ID manual" style="width:130px" />
-      <input id="tokenInput" type="password" placeholder="Buyer Token / Key" style="width:150px" />
-      <button id="btnApplyFilter">Terapkan</button>
+      <select id="adminAccSelect" class="hidden" title="Pilih Akun (Admin)"></select>
       <button id="btnRefresh">Refresh</button>
+      <button id="btnLogout">Keluar</button>
     </div>
   </div>
 
@@ -102,7 +117,6 @@
       </div>
       <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
         <button id="btnSaveCfg" class="primary">Simpan Config ke EA</button>
-        <span id="cfgStatus" class="sub"></span>
       </div>
       <div id="msgBox" class="msg"></div>
     </div>
@@ -121,87 +135,12 @@
 </div>
 
 <script>
-// Ganti dengan URL Web App Google Apps Script (/exec) kamu
 const BRIDGE_URL = "https://script.google.com/macros/s/AKfycbwakjftZjs_sQhEeaj-4aNj-xn2u3gWCDPjVbrPipOt084nUkC_5erc2LI_Trams_3k/exec";
+const STORAGE_KEY = "danufx_unique_code_v1";
 
-// Mapping token per buyer/account di sisi klien (lebih aman: validasi juga di Code.gs)
-const BUYER_TOKENS = {
-  // "TOKEN_BUYER_A": ["88924105"],
-  // "TOKEN_BUYER_B": ["434089418"],
-  "DANUFX_ADMIN": ["*"] // "*" = lihat semua akun di dropdown
-};
-
-const STORAGE_KEY = "danufx_v1208_auth_v1";
+let activeCode = "";
+let activeAccountId = "";
 let pollTimer = null;
-let allAccounts = [];
-
-function loadAuth() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
-  catch { return {}; }
-}
-function saveAuth(obj) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
-}
-
-function getAllowedAccounts(token) {
-  const t = (token || "").trim();
-  if (!t || !BUYER_TOKENS[t]) return null; // tidak ada token = tampilkan kosong/terfilter
-  return BUYER_TOKENS[t];
-}
-
-function rebuildAccountDropdown(accounts, selectedId) {
-  const sel = document.getElementById("accountSelect");
-  const token = document.getElementById("tokenInput").value;
-  const allowed = getAllowedAccounts(token);
-
-  let list = Array.from(new Set((accounts || []).map(String)));
-  if (allowed && !allowed.includes("*")) {
-    list = list.filter(id => allowed.includes(id));
-  } else if (!allowed) {
-    // Jika belum isi token yang terdaftar, tetap izinkan input manual account_id
-    list = selectedId ? [String(selectedId)] : [];
-  }
-
-  sel.innerHTML = "";
-  if (list.length === 0) {
-    const opt = document.createElement("option");
-    opt.value = "";
-    opt.textContent = "Pilih / Isi Account ID";
-    sel.appendChild(opt);
-    return;
-  }
-
-  list.forEach(id => {
-    const opt = document.createElement("option");
-    opt.value = id;
-    opt.textContent = id;
-    if (String(id) === String(selectedId)) opt.selected = true;
-    sel.appendChild(opt);
-  });
-}
-
-async function apiGet(accountId, token) {
-  const qs = new URLSearchParams({
-    account_id: accountId || "",
-    token: token || ""
-  });
-  const res = await fetch(`${BRIDGE_URL}?${qs.toString()}`, { cache: "no-store" });
-  return await res.json();
-}
-
-async function apiSaveConfig(accountId, token, cfg) {
-  const res = await fetch(BRIDGE_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({
-      action: "set_config",
-      account_id: accountId,
-      token: token,
-      config: cfg
-    })
-  });
-  return await res.json();
-}
 
 function fmt(num, sym = "") {
   if (num === undefined || num === null || Number.isNaN(Number(num))) return "-";
@@ -214,13 +153,41 @@ function setMsg(text, isErr = false) {
   el.className = "msg " + (isErr ? "bad" : "ok");
 }
 
-function renderState(data) {
-  const badge = document.getElementById("connBadge");
-  const t = data && data.telemetry ? data.telemetry : null;
-  const cfg = data && data.config ? data.config : {};
+function showDashboard(show) {
+  document.getElementById("loginScreen").classList.toggle("hidden", show);
+  document.getElementById("dashScreen").classList.toggle("hidden", !show);
+}
 
+async function fetchBridge(code, accountId = "") {
+  const qs = new URLSearchParams({ code });
+  if (accountId) qs.set("account_id", accountId);
+  const res = await fetch(`${BRIDGE_URL}?${qs.toString()}`, { cache: "no-store" });
+  return await res.json();
+}
+
+function renderState(data) {
+  activeAccountId = String(data.account_id || activeAccountId || "");
+  document.getElementById("accBadge").textContent = `ID: ${activeAccountId || "-"}`;
+
+  const adminSel = document.getElementById("adminAccSelect");
+  if (data.is_admin && Array.isArray(data.accounts) && data.accounts.length > 0) {
+    adminSel.classList.remove("hidden");
+    adminSel.innerHTML = "";
+    data.accounts.forEach(id => {
+      const opt = document.createElement("option");
+      opt.value = id;
+      opt.textContent = `Akun ${id}`;
+      if (String(id) === activeAccountId) opt.selected = true;
+      adminSel.appendChild(opt);
+    });
+  } else {
+    adminSel.classList.add("hidden");
+  }
+
+  const badge = document.getElementById("connBadge");
+  const t = data.telemetry;
   if (!t) {
-    badge.textContent = "NO TELEMETRY";
+    badge.textContent = "WAITING";
     badge.className = "badge sim";
   } else {
     badge.textContent = "LIVE MT5";
@@ -247,79 +214,76 @@ function renderState(data) {
     document.getElementById("syncInfo").textContent = `Updated: ${new Date().toLocaleTimeString("id-ID")}`;
   }
 
-  if (cfg) {
-    if (cfg.enabled !== undefined) document.getElementById("cfgEnabled").value = String(Boolean(cfg.enabled));
-    if (cfg.lot_awal !== undefined) document.getElementById("cfgLotAwal").value = cfg.lot_awal;
-    if (cfg.mode_lot) document.getElementById("cfgModeLot").value = String(cfg.mode_lot).toUpperCase();
-    if (cfg.mode_ea !== undefined) document.getElementById("cfgModeEA").value = String(cfg.mode_ea);
+  const cfg = data.config || {};
+  if (cfg.enabled !== undefined) document.getElementById("cfgEnabled").value = String(Boolean(cfg.enabled));
+  if (cfg.lot_awal !== undefined) document.getElementById("cfgLotAwal").value = cfg.lot_awal;
+  if (cfg.mode_lot) document.getElementById("cfgModeLot").value = String(cfg.mode_lot).toUpperCase();
+  if (cfg.mode_ea !== undefined) document.getElementById("cfgModeEA").value = String(cfg.mode_ea);
+}
+
+async function doLogin(code) {
+  const clean = String(code || "").trim().toUpperCase();
+  const loginMsg = document.getElementById("loginMsg");
+  if (!clean) {
+    loginMsg.textContent = "Masukkan kode unik terlebih dahulu.";
+    return;
+  }
+  loginMsg.textContent = "Memverifikasi kode...";
+  try {
+    const data = await fetchBridge(clean);
+    if (!data || data.ok === false) {
+      loginMsg.textContent = (data && data.error) ? data.error : "Kode unik tidak valid.";
+      localStorage.removeItem(STORAGE_KEY);
+      return;
+    }
+    activeCode = clean;
+    localStorage.setItem(STORAGE_KEY, activeCode);
+    loginMsg.textContent = "";
+    showDashboard(true);
+    renderState(data);
+
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(refreshNow, 5000);
+  } catch (err) {
+    loginMsg.textContent = "Gagal terhubung ke server: " + err.message;
   }
 }
 
 async function refreshNow() {
-  const auth = loadAuth();
-  const token = document.getElementById("tokenInput").value.trim();
-  const accId = (document.getElementById("accountInput").value || document.getElementById("accountSelect").value || auth.account_id || "").trim();
-
-  if (!accId) {
-    setMsg("Masukkan atau pilih Account ID terlebih dahulu.", true);
-    return;
-  }
-
+  if (!activeCode) return;
   try {
-    const data = await apiGet(accId, token);
-    if (Array.isArray(data.accounts)) {
-      allAccounts = data.accounts;
-    } else if (data.telemetry && data.telemetry.account_id && !allAccounts.includes(String(data.telemetry.account_id))) {
-      allAccounts.push(String(data.telemetry.account_id));
+    const data = await fetchBridge(activeCode, activeAccountId);
+    if (data && data.ok) {
+      renderState(data);
+      setMsg("");
     }
-
-    const allowed = getAllowedAccounts(token);
-    if (allowed && !allowed.includes("*") && !allowed.includes(accId)) {
-      setMsg("Token tidak diizinkan untuk Account ID ini.", true);
-      return;
-    }
-
-    rebuildAccountDropdown(allAccounts, accId);
-    renderState(data);
-    setMsg("");
   } catch (err) {
-    setMsg("Gagal mengambil data bridge: " + err.message, true);
+    setMsg("Gagal refresh: " + err.message, true);
   }
 }
 
-document.getElementById("accountSelect").addEventListener("change", (e) => {
-  const val = e.target.value;
-  if (!val) return;
-  document.getElementById("accountInput").value = val;
-  const auth = loadAuth();
-  saveAuth({ ...auth, account_id: val });
+document.getElementById("btnLogin").addEventListener("click", () => {
+  doLogin(document.getElementById("codeInput").value);
+});
+document.getElementById("codeInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") doLogin(e.target.value);
+});
+document.getElementById("adminAccSelect").addEventListener("change", (e) => {
+  activeAccountId = e.target.value;
   refreshNow();
 });
-
-document.getElementById("btnApplyFilter").addEventListener("click", () => {
-  const token = document.getElementById("tokenInput").value.trim();
-  const allowed = getAllowedAccounts(token);
-  let accId = document.getElementById("accountInput").value.trim();
-
-  if (!accId && allowed && allowed.length && !allowed.includes("*")) {
-    accId = allowed[0];
-    document.getElementById("accountInput").value = accId;
-  }
-
-  saveAuth({ account_id: accId, token });
-  rebuildAccountDropdown(allAccounts, accId);
-  refreshNow();
-});
-
 document.getElementById("btnRefresh").addEventListener("click", refreshNow);
+document.getElementById("btnLogout").addEventListener("click", () => {
+  if (pollTimer) clearInterval(pollTimer);
+  activeCode = "";
+  activeAccountId = "";
+  localStorage.removeItem(STORAGE_KEY);
+  document.getElementById("codeInput").value = "";
+  showDashboard(false);
+});
 
 document.getElementById("btnSaveCfg").addEventListener("click", async () => {
-  const token = document.getElementById("tokenInput").value.trim();
-  const accId = (document.getElementById("accountInput").value || document.getElementById("accountSelect").value || "").trim();
-  if (!accId) {
-    setMsg("Account ID kosong.", true);
-    return;
-  }
+  if (!activeCode) return;
   const cfg = {
     enabled: document.getElementById("cfgEnabled").value === "true",
     lot_awal: parseFloat(document.getElementById("cfgLotAwal").value) || 0.02,
@@ -327,25 +291,33 @@ document.getElementById("btnSaveCfg").addEventListener("click", async () => {
     mode_ea: parseInt(document.getElementById("cfgModeEA").value, 10)
   };
   try {
-    const res = await apiSaveConfig(accId, token, cfg);
-    if (res && res.ok !== false) {
-      setMsg(`Config tersimpan untuk akun ${accId}.`);
+    const res = await fetch(BRIDGE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "set_config",
+        code: activeCode,
+        account_id: activeAccountId,
+        config: cfg
+      })
+    });
+    const data = await res.json();
+    if (data && data.ok) {
+      setMsg(`Config tersimpan untuk akun ${data.account_id}.`);
       refreshNow();
     } else {
-      setMsg(res.error || "Gagal menyimpan config.", true);
+      setMsg((data && data.error) || "Gagal menyimpan config.", true);
     }
   } catch (err) {
-    setMsg("Error POST config: " + err.message, true);
+    setMsg("Error simpan config: " + err.message, true);
   }
 });
 
-// Init
-const saved = loadAuth();
-if (saved.token) document.getElementById("tokenInput").value = saved.token;
-if (saved.account_id) document.getElementById("accountInput").value = saved.account_id;
-rebuildAccountDropdown([], saved.account_id || "");
-refreshNow();
-pollTimer = setInterval(refreshNow, 5000);
+const savedCode = localStorage.getItem(STORAGE_KEY);
+if (savedCode) {
+  document.getElementById("codeInput").value = savedCode;
+  doLogin(savedCode);
+}
 </script>
 </body>
 </html>
